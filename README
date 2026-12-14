@@ -1,0 +1,76 @@
+# IPMIMS Frontend
+
+Infrastructure Project Monitoring and Information Management System (IPMIMS) for MSU-Naawan. This is the **frontend only**, built from the group's SRS, with mock data (no backend).
+
+- **Live site (Vercel):** https://YOUR-PROJECT.vercel.app  <- replace with the real link
+- **GitHub repository:** https://github.com/YOUR-USERNAME/YOUR-REPO  <- replace with the real link
+- **SRS to screen map:** [SRS-TRACE.md](SRS-TRACE.md)
+- **Button behavior (happy and error paths):** [BUTTON-MATRIX.md](BUTTON-MATRIX.md)
+
+## Demo accounts (mock data)
+Password for all: `Passw0rd1`
+
+| Username | Role |
+|---|---|
+| ea.santos | Engineering Aid |
+| pe.ramirez | Project Engineer |
+| mv.cruz, chancellor, vice.chancellor | Management Viewer (view-only) |
+| sa.reyes | System Administrator |
+| ea.diaz | deactivated account (shows the deactivated error) |
+
+Five wrong passwords lock the login for 15 minutes. A session ends after 30 minutes of inactivity. Mock data is saved in the browser; use **DEMO > Reset data** (bottom-left) to start again.
+
+## Run locally
+Requires Node.js 20 or newer (the project is tested on Node 22).
+```
+npm ci
+npm run dev        # http://localhost:3000
+npm run lint       # checks pages, links and scripts
+npm test           # checks that the mock data follows the SRS rules
+npm run build      # creates the dist/ folder
+```
+
+## Run with Docker
+Docker Desktop must be open (Engine running).
+```
+docker build -t ipmims-frontend:1.0 .
+docker run -d --name ipmims -p 8080:80 ipmims-frontend:1.0
+```
+Open http://localhost:8080 . Or use one command:
+```
+docker compose up -d --build
+```
+Stop it with `docker stop ipmims` (or `docker compose down`).
+
+- `Dockerfile`: stage 1 (`node:22-alpine`) runs `npm ci` and `npm run build`; stage 2 (`nginx:1.27-alpine`) serves the `dist/` files.
+- `-p 8080:80` maps laptop port 8080 to container port 80.
+- `.dockerignore` keeps `node_modules`, `.git` and `.env` out of the image. No secrets are in the image or the repository.
+
+## Deployment (GitHub Actions + Vercel)
+1. **CI:** `.github/workflows/ci.yml` runs on every push and pull request to `main`: `npm ci`, `npm run lint`, `npm test`, `npm run build`.
+2. **CD:** Vercel is connected to this repository. A pull request gets a **preview** link (comment from Vercel); a merge to `main` deploys to **production** automatically.
+3. Vercel settings: Framework Preset *Other*, Build Command `npm run build`, Output Directory `dist` (also set in `vercel.json`). No environment variables are needed because the app uses mock data.
+4. Workflow for every change: `git checkout -b feat/your-change` -> commit -> push -> open a Pull Request -> wait for the green CI check and the Vercel preview -> merge.
+5. **Rollback:** Vercel dashboard > Deployments > choose the last working deployment > menu (...) > *Instant Rollback* (or *Promote to Production*). Then fix the bug on a new branch.
+6. Every screen is a real `.html` file, so refreshing any page works (no 404).
+
+## Project structure
+```
+index.html, login.html, dashboard.html, ...   one file per screen (20 pages)
+css/styles.css     design tokens and components
+js/mock.js         mock data (projects, updates, users, log, notes) saved in localStorage
+js/app.js          header, role-based menu, access control, state switching
+js/pages.js        logic of each screen (validation, filters, actions)
+tests/             data tests based on the SRS rules
+scripts/           dev server, lint check, build
+```
+
+## Team contributions
+Add each member and what they built here (the commit history also shows this).
+
+| Member | Contribution |
+|---|---|
+|  |  |
+
+## Logo
+`img/msu-naawan-seal.png` (MSU-Naawan seal) is used in the login page, the header, the report preview and as the browser tab icon. Fonts: IBM Plex Sans and IBM Plex Mono (Google Fonts).
