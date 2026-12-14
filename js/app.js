@@ -3,12 +3,12 @@
   const P = new URLSearchParams(location.search), b = document.body, IP = window.IP;
   const EA = 'Engineering Aid', PE = 'Project Engineer', MV = 'Management Viewer', SA = 'System Administrator';
   const NAV = { [EA]: ['Dashboard', 'Projects', 'Update progress', 'Schedule and conditions', 'Documents', 'Notifications'],
-    [PE]: ['Dashboard', 'Projects', 'Review of updates', 'Schedule and conditions', 'Documents', 'Reports', 'Log History', 'Notifications'],
+   [PE]: ['Dashboard', 'Projects', 'Review of updates', 'Schedule and conditions', 'Documents', 'Reports', 'Log History', 'Notifications', 'Account management'],
     [MV]: ['Dashboard', 'Projects', 'Documents', 'Reports'], [SA]: ['Account management', 'Log History'] };
   const HREF = { 'Dashboard': 'dashboard.html', 'Projects': 'projects.html', 'Update progress': 'update-progress.html', 'Schedule and conditions': 'schedule.html', 'Documents': 'documents.html',
     'Review of updates': 'review.html', 'Reports': 'reports.html', 'Log History': 'log-history.html', 'Notifications': 'notifications.html', 'Account management': 'accounts.html' };
   const ALLOW = { 'dashboard.html': [EA, PE, MV], 'dashboard-year.html': [EA, PE, MV], 'projects.html': [EA, PE, MV], 'project-new.html': [EA, PE], 'project-edit.html': [EA, PE], 'project-details.html': [EA, PE, MV], 'update-progress.html': [EA],
-    'review.html': [PE], 'return.html': [PE], 'schedule.html': [EA, PE], 'documents.html': [EA, PE, MV], 'reports.html': [PE, MV], 'log-history.html': [PE, SA], 'accounts.html': [SA], 'account-log.html': [SA], 'notifications.html': [EA, PE] };
+    'review.html': [PE], 'return.html': [PE], 'schedule.html': [EA, PE], 'documents.html': [EA, PE, MV], 'reports.html': [PE, MV], 'log-history.html': [PE, SA], 'accounts.html': [PE, SA], 'account-log.html': [PE, SA] 'notifications.html': [EA, PE] };
   const PAGE = location.pathname.split('/').pop() || 'index.html', shell = b.dataset.shell !== 'none';
   const q = (s, r = document) => [...r.querySelectorAll(s)], has = (v, s) => v.split(' ').includes(s);
   if (shell && P.get('role') && NAV[P.get('role')]) IP.demo(P.get('role'));
