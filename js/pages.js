@@ -41,7 +41,7 @@
     'login.html'() {
       const form = $('form'), u = ctl('Username'), pw = ctl('Password'), btn = $('button[type=submit]');
       form.removeAttribute('onsubmit'); u.value = pw.value = ''; u.setAttribute('autocomplete', 'username');
-      form.insertAdjacentHTML('afterend', '<p class="hint"><b>Demo accounts</b> (password <b>Passw0rd1</b>):<br>ea.santos (Engineering Aid), pe.ramirez (Project Engineer), mv.cruz, chancellor, vice.chancellor (Management Viewer, view-only), sa.reyes (System Administrator), ea.diaz (deactivated).</p>');
+      
       const lock = +localStorage.getItem('ipmims.lock') || 0; if (lock > Date.now()) IP.setState('e3'); else IP.setState('h');
       form.addEventListener('submit', e => {
         e.preventDefault(); clearErr();
