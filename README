@@ -2,10 +2,10 @@
 
 Infrastructure Project Monitoring and Information Management System (IPMIMS) for MSU-Naawan. This is the **frontend only**, built from the group's SRS, with mock data (no backend).
 
-- **Live site (Vercel):** https://YOUR-PROJECT.vercel.app  <- replace with the real link
-- **GitHub repository:** https://github.com/YOUR-USERNAME/YOUR-REPO  <- replace with the real link
+- **Live site (Vercel):** https://ipmims.vercel.app
+- **GitHub repository:** https://github.com/carlcliffordsagaray-afk/IPMIMS
 - **SRS to screen map:** [SRS-TRACE.md](SRS-TRACE.md)
-- **Button behavior (happy and error paths):** [BUTTON-MATRIX.md](BUTTON-MATRIX.md)
+
 
 ## Demo accounts (mock data)
 Password for all: `Passw0rd1`
