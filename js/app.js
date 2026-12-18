@@ -1,14 +1,14 @@
 /* Shell: role-based header and sidebar, access control, state switching (?state=e1), demo bar. */
 (() => {
   const P = new URLSearchParams(location.search), b = document.body, IP = window.IP;
-  const EA = 'Engineering Aid', PE = 'Project Engineer', MV = 'Management Viewer', SA = 'System Administrator';
+  const EA = 'Engineering Aid', PE = 'Project Engineer', MV = 'Management Viewer', SA = 'System Administrator', CON = 'Contractor', AV = 'Architect/Engineer Viewer';
   const NAV = { [EA]: ['Dashboard', 'Projects', 'Update progress', 'Schedule and conditions', 'Documents', 'Notifications'],
    [PE]: ['Dashboard', 'Projects', 'Review of updates', 'Schedule and conditions', 'Documents', 'Reports', 'Log History', 'Notifications', 'Account management'],
-    [MV]: ['Dashboard', 'Projects', 'Documents', 'Reports'], [SA]: ['Account management', 'Log History'] };
+    [MV]: ['Dashboard', 'Projects', 'Documents', 'Reports'], [CON]: ['Dashboard', 'Projects', 'Documents'], [AV]: ['Dashboard', 'Projects', 'Documents'], [SA]: ['Account management', 'Log History'] };
   const HREF = { 'Dashboard': 'dashboard.html', 'Projects': 'projects.html', 'Update progress': 'update-progress.html', 'Schedule and conditions': 'schedule.html', 'Documents': 'documents.html',
     'Review of updates': 'review.html', 'Reports': 'reports.html', 'Log History': 'log-history.html', 'Notifications': 'notifications.html', 'Account management': 'accounts.html' };
-  const ALLOW = { 'dashboard.html': [EA, PE, MV], 'dashboard-year.html': [EA, PE, MV], 'projects.html': [EA, PE, MV], 'project-new.html': [EA, PE], 'project-edit.html': [EA, PE], 'project-details.html': [EA, PE, MV], 'update-progress.html': [EA],
-    'review.html': [PE], 'return.html': [PE], 'schedule.html': [EA, PE], 'documents.html': [EA, PE, MV], 'reports.html': [PE, MV], 'log-history.html': [PE, SA], 'accounts.html': [PE, SA], 'account-log.html': [PE, SA], 'notifications.html': [EA, PE] };
+  const ALLOW = { 'dashboard.html': [EA, PE, MV, CON, AV], 'dashboard-year.html': [EA, PE, MV, CON, AV], 'projects.html': [EA, PE, MV, CON, AV], 'project-new.html': [EA, PE], 'project-edit.html': [EA, PE], 'project-details.html': [EA, PE, MV, CON, AV], 'update-progress.html': [EA],
+    'review.html': [PE], 'return.html': [PE], 'schedule.html': [EA, PE], 'documents.html': [EA, PE, MV, CON, AV], 'reports.html': [PE, MV], 'log-history.html': [PE, SA], 'accounts.html': [PE, SA], 'account-log.html': [PE, SA], 'notifications.html': [EA, PE] };
   const PAGE = location.pathname.split('/').pop() || 'index.html', shell = b.dataset.shell !== 'none';
   const q = (s, r = document) => [...r.querySelectorAll(s)], has = (v, s) => v.split(' ').includes(s);
   if (shell && P.get('role') && NAV[P.get('role')]) IP.demo(P.get('role'));
@@ -18,6 +18,11 @@
   IP.touch(); sess = IP.session();
   const role = IP.role = (sess && sess.role) || b.dataset.role, me = IP.me = sess ? IP.user(sess.u) : null;
   if (shell && ALLOW[PAGE] && !ALLOW[PAGE].includes(role)) { location.replace('access-denied.html'); return; }
+  // A Contractor sees only the projects of their own company.
+  if (shell && role === CON) {
+    const mine = IP.db.projects.filter(p => p.con === (me && me.contractor)).map(p => p.id), id = +P.get('id');
+    if (PAGE === 'project-details.html' && id && !mine.includes(id)) { location.replace('access-denied.html'); return; }
+  }
   function apply(state) {
     b.dataset.state = state;
     q('[data-show]').forEach(e => e.hidden = !has(e.dataset.show, state));

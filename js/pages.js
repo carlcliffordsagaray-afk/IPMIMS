@@ -1,7 +1,11 @@
 /* Page logic on top of the mock data (js/mock.js). Each page has one function below. */
 (() => {
   const IP = window.IP; if (!IP.setState) return;
-  const db = IP.db, P = new URLSearchParams(location.search), role = IP.role;
+  const P = new URLSearchParams(location.search), role = IP.role;
+  const CON = 'Contractor', AV = 'Architect/Engineer Viewer';
+  // A Contractor only gets the data of their own projects (view-only role).
+  const db = (() => { const d = IP.db; if (role !== CON) return d; const ids = new Set(d.projects.filter(p => p.con === (IP.me && IP.me.contractor)).map(p => p.id)), own = l => l.filter(x => ids.has(x.pid));
+    return { ...d, projects: d.projects.filter(p => ids.has(p.id)), updates: own(d.updates), conditions: own(d.conditions), activities: own(d.activities), docs: own(d.docs), log: own(d.log) }; })();
   const PAGE = location.pathname.split('/').pop(), EA = 'Engineering Aid', PE = 'Project Engineer', MV = 'Management Viewer', SA = 'System Administrator';
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -243,19 +247,22 @@
       $('.drawer > header a').onclick = e => { e.preventDefault(); IP.setState('h'); };
     },
     'accounts.html'() {
-      prep(); let edit = null; IP.setState('init'); const nm = ctl('Full name'), un = ctl('Username'), em = ctl('Email'), rl = ctl('Role'), pw = ctl('Temporary password'); setOpts(rl, 'Select role', [EA, PE, MV, SA].map(r => [r, r]));
+      prep(); let edit = null; IP.setState('init'); const nm = ctl('Full name'), un = ctl('Username'), em = ctl('Email'), rl = ctl('Role'), pw = ctl('Temporary password'); setOpts(rl, 'Select role', [EA, PE, MV, AV, CON, SA].map(r => [r, r]));
+      const cf = document.createElement('div'); cf.className = 'field'; cf.hidden = true; cf.innerHTML = '<label>Contractor company</label><select></select>'; rl.closest('.field').after(cf);
+      const cs = cf.querySelector('select'); setOpts(cs, 'Select contractor', [...new Set(IP.db.projects.map(p => p.con).filter(Boolean))].sort().map(c => [c, c]));
+      rl.addEventListener('change', () => { cf.hidden = rl.value !== CON; });
       const draw = () => { $('.table-wrap tbody').innerHTML = db.users.map(u => `<tr><td><b>${esc(u.name)}</b></td><td>${u.u}</td><td>${u.email}</td><td>${u.role}</td><td><span class="pill ${u.active ? 'pill--navy' : 'pill--err'}">${u.active ? 'Active' : 'Inactive'}</span></td><td style="white-space:nowrap"><button class="link" data-a="e" data-u="${u.u}">Edit</button> &nbsp; <a href="account-log.html?user=${u.u}">View log</a> &nbsp; <button class="btn btn--ghost btn--sm" data-a="t" data-u="${u.u}">${u.active ? 'Deactivate' : 'Activate'}</button></td></tr>`).join(''); };
       draw(); $('.table-wrap').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const u = IP.user(b.dataset.u);
         if (b.dataset.a === 't') { if (u.u === IP.me.u) return alert('You cannot deactivate your own account.'); u.active = !u.active; IP.save(); IP.addLog('Edit', `Account: ${u.u} (${u.active ? 'activated' : 'deactivated'})`); draw(); }
-        else { edit = u.u; nm.value = u.name; un.value = u.u; em.value = u.email; rl.value = u.role; pw.value = ''; pw.placeholder = 'Leave empty to keep the password'; $('.form-card').scrollIntoView({ behavior: 'smooth' }); } });
+        else { edit = u.u; nm.value = u.name; un.value = u.u; em.value = u.email; rl.value = u.role; cf.hidden = u.role !== CON; cs.value = u.contractor || ''; pw.value = ''; pw.placeholder = 'Leave empty to keep the password'; $('.form-card').scrollIntoView({ behavior: 'smooth' }); } });
       primary(() => { const errs = [], e = em.value.trim(), u = un.value.trim().toLowerCase();
         if (!nm.value.trim()) errs.push([nm, 'Enter the full name.']); if (!u) errs.push([un, 'Enter a username.']); else if (db.users.some(x => x.u === u && x.u !== edit)) return fail('e1', '', [[un, 'This username is already used. Choose another.']]);
-        if (!/^\S+@\S+\.\S+$/.test(e)) errs.push([em, 'Enter an email like name@example.com.']); if (!rl.value) errs.push([rl, 'Select a role.']);
+        if (!/^\S+@\S+\.\S+$/.test(e)) errs.push([em, 'Enter an email like name@example.com.']); if (!rl.value) errs.push([rl, 'Select a role.']); if (rl.value === CON && !cs.value) errs.push([cs, 'Select the contractor company.']);
         if (errs.length) return fail('e1', 'Complete the highlighted fields, then save the user again.', errs);
         if ((!edit || pw.value) && !(pw.value.length >= 8 && /[A-Za-z]/.test(pw.value) && /\d/.test(pw.value))) return fail('e2', '', [[pw, 'Use at least 8 characters with letters and numbers.']]);
-        if (edit) { const x = IP.user(edit); Object.assign(x, { name: nm.value.trim(), u, email: e, role: rl.value }); if (pw.value) x.pw = pw.value; IP.addLog('Edit', 'Account: ' + u); }
-        else { db.users.push({ u, name: nm.value.trim(), role: rl.value, email: e, active: true, pw: pw.value }); IP.addLog('Add', 'Account: ' + u); }
-        IP.save(); good('h', `${nm.value.trim()} was ${edit ? 'updated' : 'added'} as ${rl.value}. Give the account details to the user in person.`); edit = null; [nm, un, em, pw].forEach(x => x.value = ''); rl.selectedIndex = 0; draw(); });
+        if (edit) { const x = IP.user(edit); Object.assign(x, { name: nm.value.trim(), u, email: e, role: rl.value }); if (rl.value === CON) x.contractor = cs.value; else delete x.contractor; if (pw.value) x.pw = pw.value; IP.addLog('Edit', 'Account: ' + u); }
+        else { db.users.push({ u, name: nm.value.trim(), role: rl.value, email: e, active: true, pw: pw.value, ...(rl.value === CON ? { contractor: cs.value } : {}) }); IP.addLog('Add', 'Account: ' + u); }
+        IP.save(); good('h', `${nm.value.trim()} was ${edit ? 'updated' : 'added'} as ${rl.value}. Give the account details to the user in person.`); edit = null; [nm, un, em, pw].forEach(x => x.value = ''); rl.selectedIndex = 0; cf.hidden = true; cs.selectedIndex = 0; draw(); });
     },
     'account-log.html'() {
       const u = IP.user(P.get('user')) || db.users[0], l = db.log.filter(x => x.user === u.u); $('h1').textContent = u.name; $('.page-head p').textContent = `${u.u} | ${u.email} | ${u.role} | ${u.active ? 'Active' : 'Inactive'}`;
