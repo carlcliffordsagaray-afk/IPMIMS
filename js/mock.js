@@ -1,14 +1,14 @@
 /* Mock data layer. Everything is saved in the browser (localStorage), so changes survive page reloads.
    Use "Reset data" in the preview bar to go back to the starting data. */
 (() => {
-  const KEY = 'ipmims.mock.v4', SESS = 'ipmims.session', manila = () => new Date(Date.now() + 8 * 3600e3).toISOString(), TODAY = manila().slice(0, 10);
+  const KEY = 'ipmims.mock.v5', SESS = 'ipmims.session', manila = () => new Date(Date.now() + 8 * 3600e3).toISOString(), TODAY = manila().slice(0, 10);
   const addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const seed = () => {
     const C = 'Main Campus, Poblacion, Naawan, Misamis Oriental', M = 'Marine Science Complex, Naawan, Misamis Oriental', S = 'Coastal Area, Naawan, Misamis Oriental';
     const users = [
       ['ea.santos', 'Maria Santos', 'Engineering Aid', 1], ['ea.lim', 'Pedro Lim', 'Engineering Aid', 1], ['pe.ramirez', 'Eng. Jose Ramirez', 'Project Engineer', 1],
-      ['mv.cruz', 'Dir. Ana Cruz', 'Management Viewer', 1], ['chancellor', 'Chancellor (view-only)', 'Management Viewer', 1], ['vice.chancellor', 'Vice-Chancellor (view-only)', 'Management Viewer', 1], ['sa.reyes', 'Carlo Reyes', 'System Administrator', 1], ['ea.diaz', 'Ramon Diaz', 'Engineering Aid', 0]]
-      .map(([u, name, role, a]) => ({ u, name, role, email: u + '@msunaawan.edu.ph', active: !!a, pw: 'Passw0rd1' }));
+      ['mv.cruz', 'Dir. Ana Cruz', 'Management Viewer', 1], ['chancellor', 'Chancellor (view-only)', 'Management Viewer', 1], ['vice.chancellor', 'Vice-Chancellor (view-only)', 'Management Viewer', 1], ['con.mindoro', 'Rico Dela Cruz (Mindoro Builders)', 'Contractor', 1, 'Mindoro Builders Corp.'], ['con.bluewater', 'Liza Tan (Bluewater Builders)', 'Contractor', 1, 'Bluewater Builders Inc.'], ['arch.delos', 'Arch. Luz Delos Reyes', 'Architect/Engineer Viewer', 1], ['sa.reyes', 'Carlo Reyes', 'System Administrator', 1], ['ea.diaz', 'Ramon Diaz', 'Engineering Aid', 0]]
+      .map(([u, name, role, a, contractor]) => ({ u, name, role, email: u + '@msunaawan.edu.ph', active: !!a, pw: 'Passw0rd1', ...(contractor ? { contractor } : {}) }));
     const projects = [
       [1, 'Concreting of Campus Road Phase 1', C, 2024, '2024-03-04', '2024-09-30', null, 'Mindoro Builders Corp.', 'Completed'],
       [2, 'Construction of Perimeter Fence', C, 2024, '2024-06-10', '2024-12-20', null, 'Gold Coast Construction', 'Completed'],
