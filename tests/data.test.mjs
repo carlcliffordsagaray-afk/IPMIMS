@@ -31,7 +31,7 @@ test('DV-10: completed projects have completion, turnover (not earlier) and warr
   for (const p of db.projects.filter((x) => x.status === 'Completed')) { assert.ok(p.completion && p.turnover && p.warranty); assert.ok(p.turnover >= p.completion); }
 });
 test('Four SRS roles exist, usernames are unique, passwords follow DV-01', () => {
-  assert.deepEqual([...new Set(db.users.map((u) => u.role))].sort(), ['Engineering Aid', 'Management Viewer', 'Project Engineer', 'System Administrator']);
+  assert.deepEqual([...new Set(db.users.map((u) => u.role))].sort(), ['Architect/Engineer Viewer', 'Contractor', 'Engineering Aid', 'Management Viewer', 'Project Engineer', 'System Administrator']);
   assert.equal(new Set(db.users.map((u) => u.u)).size, db.users.length);
   for (const u of db.users) assert.ok(u.pw.length >= 8 && /[A-Za-z]/.test(u.pw) && /\d/.test(u.pw));
 });
@@ -43,4 +43,10 @@ test('FR-AUTH-005: Chancellor and Vice-Chancellor accounts are view-only Managem
 });
 test('FR-PROG-004: every validated update records who validated it and when', () => {
   for (const u of db.updates.filter((x) => x.status === 'Validated')) assert.ok(u.vBy && u.vOn);
+});
+test('Contractor accounts are tied to a company that has projects; viewer roles exist', () => {
+  const cons = db.users.filter((u) => u.role === 'Contractor');
+  assert.ok(cons.length >= 2);
+  for (const u of cons) assert.ok(db.projects.some((p) => p.con === u.contractor), u.u);
+  assert.ok(db.users.some((u) => u.role === 'Architect/Engineer Viewer'));
 });
