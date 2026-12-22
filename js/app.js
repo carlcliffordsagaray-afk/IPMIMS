@@ -35,7 +35,7 @@
     const nav = NAV[role] || NAV[EA], hasN = nav.includes('Notifications');
     const app = document.createElement('div'); app.className = 'app';
     const top = document.createElement('header'); top.className = 'topbar';
-    top.innerHTML = `<div class="topbar__left"><button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button><a class="brand" href="${IP.home(role)}"><img class="brand__seal" src="img/msu-naawan-seal.png" alt="MSU-Naawan seal" width="42" height="42"><span><strong>IPMIMS</strong><small>Office of the Institutional Development - Project Monitoring</small></span></a></div>
+    top.innerHTML = `<div class="topbar__left"><button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false">&#9776;</button><a class="brand" href="${IP.home(role)}"><img class="brand__seal" src="img/msu-naawan-seal.png" alt="MSU-Naawan seal" width="42" height="42"><span><strong>PMMS</strong><small>Office of the Institutional Development - Project Monitoring</small></span></a></div>
       <div class="topbar__right">${hasN ? '<button class="bell" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v3l-2 4h14l-2-4V8a5 5 0 0 0-5-5zM10 19a2 2 0 0 0 4 0"/></svg></button>' : ''}
       <span class="uname">${me ? me.name : '[User name]'}</span><span class="role">${role}</span><div class="dropdown card" hidden></div></div>`;
     const side = document.createElement('aside'); side.className = 'sidebar';
